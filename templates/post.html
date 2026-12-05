@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — {{ profile.name }}{% endblock %}
+
+{% block content %}
+<section class="py-24 max-w-3xl mx-auto px-6">
+    <article class="prose">
+        <header class="mb-12">
+            <h1 class="text-4xl md:text-5xl font-serif text-stone-900 mb-6 leading-tight">{{ post.title }}</h1>
+            <div class="flex items-center gap-4 text-stone-500 text-sm mb-6">
+                <span>{{ post.created_at|date }}</span>
+                <span class="w-px h-4 bg-[var(--line)] mx-1"></span>
+                <span>{{ post.comments|length }} комментариев</span>
+            </div>
+        </header>
+
+        <div class="prose-content text-stone-700 leading-relaxed mb-12" style="white-space: pre-wrap;">{{ post.content|md }}</div>
+
+        <!-- Лайк -->
+        <div class="flex items-center gap-3 mb-12 pt-8 border-t border-[var(--line)]">
+            <form method="POST" action="/blog/{{ post.id }}/like" class="inline">
+                <button type="submit" class="flex items-center gap-2 px-5 py-2 rounded-full border border-[var(--line)] bg-[var(--surface)] text-stone-700 font-medium text-sm hover:bg-stone-100 hover:text-[var(--accent-dark)] transition-colors {% if liked %}text-[var(--accent-dark)] border-[var(--accent)]{% endif %}">
+                    {% if liked %}
+                        <span>❤️</span> Нравится
+                    {% else %}
+                        <span>🤍</span> Нравится
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+
+        <!-- Комментарии -->
+        <section id="comments" class="mb-12">
+            <h3 class="text-2xl font-serif text-stone-900 mb-8">Комментарии</h3>
+
+            {% if post.comments %}
+                <div class="space-y-6 mb-8">
+                    {% for comment in post.comments %}
+                    <div class="border-b border-[var(--line)] pb-4 last:border-0">
+                        <p class="text-stone-900 font-medium">{{ comment.author }}</p>
+                        <p class="text-stone-600 text-sm leading-relaxed mt-1">{{ comment.text }}</p>
+                        <span class="text-xs text-stone-400 mt-1 block">{{ comment.created_at|date }}</span>
+                        {% if is_admin %}
+                        <form method="POST" action="/admin/comment/{{ comment.id }}/delete" class="inline mt-2">
+                            <button type="submit" class="text-xs text-stone-400 hover:text-stone-800 underline">Удалить</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-stone-500">Пока нет комментариев. Будь первым!</p>
+            {% endif %}
+
+            <!-- Форма комментария -->
+            <form method="POST" action="/blog/{{ post.id }}/comment" class="bg-[var(--surface)] border border-[var(--line)] rounded-2xl p-6">
+                <h4 class="text-lg font-serif text-stone-900 mb-4">Оставить комментарий</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <input type="text" name="author" placeholder="Ваше имя" required class="px-4 py-3 bg-transparent border border-[var(--line)] rounded-xl text-stone-900 focus:outline-none focus:border-[var(--accent)]">
+                    <textarea name="text" rows="3" placeholder="Ваш комментарий..." required class="px-4 py-3 bg-transparent border border-[var(--line)] rounded-xl text-stone-900 focus:outline-none focus:border-[var(--accent)]"></textarea>
+                </div>
+                <button type="submit" class="px-6 py-2 bg-stone-900 text-stone-50 text-sm font-medium rounded-xl hover:bg-stone-800 transition-colors">Отправить</button>
+            </form>
+        </section>
+    </article>
+
+    {% if is_admin %}
+    <div class="mt-12 flex gap-3">
+        <a href="/admin/edit/{{ post.id }}" class="px-5 py-2 border border-[var(--line)] rounded-xl text-stone-700 font-medium text-sm hover:bg-stone-100 transition-colors">Редактировать</a>
+        <form method="POST" action="/admin/delete/{{ post.id }}" class="inline">
+            <button type="submit" class="px-5 py-2 border border-stone-300 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors">Удалить</button>
+        </form>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

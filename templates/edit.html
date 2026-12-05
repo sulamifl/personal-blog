@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if post %}Редактирование{% else %}Новая статья{% endif %} — {{ profile.name }}{% endblock %}
+
+{% block content %}
+<section class="py-24 max-w-2xl mx-auto px-6">
+    <div class="bg-[var(--surface)] border border-[var(--line)] rounded-3xl p-10">
+        <h2 class="text-3xl font-serif text-stone-900 mb-2">
+            {% if post %}Редактировать статью{% else %}Создать статью{% endif %}
+        </h2>
+        <p class="text-stone-500 mb-8">Заголовок, краткое описание и полный текст в Markdown.</p>
+
+        <form method="POST" class="space-y-6">
+            <div>
+                <label class="block text-sm font-medium text-stone-700 mb-2">Заголовок</label>
+                <input type="text" name="title" value="{{ post.title if post else '' }}" required class="w-full px-4 py-3 bg-transparent border border-[var(--line)] rounded-xl text-stone-900 focus:outline-none focus:border-[var(--accent)]">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-stone-700 mb-2">Краткое описание</label>
+                <input type="text" name="summary" value="{{ post.summary if post else '' }}" placeholder="Короткая аннотация для списка статей" class="w-full px-4 py-3 bg-transparent border border-[var(--line)] rounded-xl text-stone-900 focus:outline-none focus:border-[var(--accent)]">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-stone-700 mb-2">Текст статьи (Markdown)</label>
+                <textarea name="content" rows="15" required class="w-full px-4 py-3 bg-transparent border border-[var(--line)] rounded-xl text-stone-900 focus:outline-none focus:border-[var(--accent)] font-mono text-sm">{{ post.content if post else '' }}</textarea>
+            </div>
+            <button type="submit" class="w-full px-6 py-3 bg-stone-900 text-stone-50 font-medium rounded-xl hover:bg-stone-800 transition-colors">
+                {% if post %}Сохранить{% else %}Опубликовать{% endif %}
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-stone-500 text-sm">
+            <a href="/blog" class="text-[var(--accent-dark)] hover:underline">Вернуться к блогу</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

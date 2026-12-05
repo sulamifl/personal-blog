@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.name }} — Блог{% endblock %}
+
+{% block content %}
+<section class="py-24 max-w-4xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+        <div>
+            <h2 class="text-4xl font-serif text-stone-900 mb-2">Блог</h2>
+            <p class="text-stone-500 font-light">Статьи, размышления и заметки.</p>
+        </div>
+        <form method="GET" action="/blog" class="flex w-full md:w-auto">
+            <input type="text" name="q" value="{{ q or '' }}" placeholder="Поиск по статьям..." class="px-4 py-3 bg-[var(--surface)] border border-[var(--line)] rounded-xl text-stone-900 focus:outline-none focus:border-[var(--accent)] w-full md:w-64 transition-colors">
+        </form>
+    </div>
+
+    {% if posts %}
+        <div class="space-y-8">
+            {% for post in posts %}
+            <article class="border-b border-[var(--line)] pb-8 last:border-0">
+                <a href="/blog/{{ post.id }}" class="block">
+                    <h3 class="text-2xl font-serif text-stone-900 mb-2 hover:text-[var(--accent-dark)] transition-colors">{{ post.title }}</h3>
+                    <p class="text-stone-600 text-sm">{{ (post.summary or post.content or '')[:150] }}...</p>
+                    <span class="text-xs text-stone-400">{{ post.created_at|date }}</span>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-stone-500 text-center py-12">Статьи не найдены.</p>
+    {% endif %}
+</section>
+{% endblock %}
