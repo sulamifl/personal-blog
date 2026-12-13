@@ -31,17 +31,5 @@
 </section>
 
 <!-- Технологии -->
-<section class="py-24 bg-stone-50/50">
-    <div class="max-w-6xl mx-auto px-6 text-center">
-        <h2 class="text-4xl font-serif text-stone-900 mb-4">Технологии и языки</h2>
-        <p class="text-lg text-stone-500 font-light mb-12">Инструменты, с которыми я работаю.</p>
-        <div class="flex flex-wrap justify-center gap-3">
-            {% for category, items in skills.items() %}
-                {% for item in items %}
-                <span class="px-5 py-2.5 bg-[var(--surface)] text-stone-700 text-sm font-medium rounded-full border border-[var(--line)] hover:bg-stone-100 transition-colors">{{ item }}</span>
-                {% endfor %}
-            {% endfor %}
-        </div>
-    </div>
-</section>
+{% include "_technologies.html" %}
 {% endblock %}

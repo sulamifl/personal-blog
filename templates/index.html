@@ -21,6 +21,30 @@
     </div>
 </section>
 
+<!-- Последние статьи -->
+{% if posts %}
+<section id="latest" class="py-24 max-w-5xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+            <h2 class="text-3xl font-serif text-stone-900 mb-2">Последние статьи</h2>
+            <p class="text-stone-500 font-light">Свежее из блога.</p>
+        </div>
+        <a href="/blog" class="text-sm font-medium text-[var(--accent-dark)] hover:underline">Все статьи →</a>
+    </div>
+    <div class="space-y-6">
+        {% for post in posts %}
+        <article class="border-b border-[var(--line)] pb-6 last:border-0">
+            <a href="/blog/{{ post.id }}" class="block group">
+                <h3 class="text-2xl font-serif text-stone-900 mb-2 group-hover:text-[var(--accent-dark)] transition-colors">{{ post.title }}</h3>
+                <p class="text-stone-600 text-sm mb-2">{{ (post.summary or post.content or '')[:150] }}...</p>
+                <span class="text-xs text-stone-400">{{ post.created_at|date }}</span>
+            </a>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 <!-- Проекты -->
 <section id="projects" class="py-24 max-w-6xl mx-auto px-6">
     <h2 class="text-3xl font-serif text-stone-900 mb-2">Избранные проекты</h2>
@@ -45,17 +69,7 @@
 </section>
 
 <!-- Технологии -->
-<section class="py-24 bg-stone-50/50">
-    <div class="max-w-6xl mx-auto px-6 text-center">
-        <h2 class="text-4xl font-serif text-stone-900 mb-4">Технологии и языки</h2>
-        <p class="text-lg text-stone-500 font-light mb-12">Инструменты, с которыми я работаю.</p>
-        <div class="flex flex-wrap justify-center gap-3">
-            {% for tech in technologies %}
-            <span class="px-5 py-2.5 bg-[var(--surface)] text-stone-700 text-sm font-medium rounded-full border border-[var(--line)] hover:bg-stone-100 transition-colors">{{ tech }}</span>
-            {% endfor %}
-        </div>
-    </div>
-</section>
+{% include "_technologies.html" %}
 
 <!-- Обо мне -->
 <section id="about" class="py-24 max-w-4xl mx-auto px-6 text-center">

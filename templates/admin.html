@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель — {{ profile.name }}{% endblock %}
+
+{% block content %}
+<section class="py-24 max-w-4xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+        <div>
+            <h2 class="text-4xl font-serif text-stone-900 mb-2">Админ-панель</h2>
+            <p class="text-stone-500 font-light">Управление статьями.</p>
+        </div>
+        <a href="/admin/posts/new" class="px-6 py-3 bg-stone-900 text-stone-50 font-medium rounded-xl hover:bg-stone-800 transition-colors">Новая статья</a>
+    </div>
+
+    {% if posts %}
+    <div class="space-y-6">
+        {% for post in posts %}
+        <article class="border border-[var(--line)] rounded-2xl p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-2xl font-serif text-stone-900 mb-1">{{ post.title }}</h3>
+                    <span class="text-xs text-stone-400">ID: {{ post.id }} · Автор: {{ post.author.username if post.author else '—' }}</span>
+                </div>
+                <div class="flex gap-2">
+                    <a href="/admin/posts/{{ post.id }}/edit" class="px-4 py-2 border border-[var(--line)] rounded-xl text-stone-700 text-sm hover:bg-stone-100 transition-colors">Редактировать</a>
+                    <form method="POST" action="/admin/delete/{{ post.id }}" class="inline" onsubmit="return confirm('Удалить статью?')">
+                        <button type="submit" class="px-4 py-2 border border-stone-300 rounded-xl text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors">Удалить</button>
+                    </form>
+                </div>
+            </div>
+            <p class="text-stone-600 text-sm mb-2">{{ (post.summary or post.content or '')[:200] }}...</p>
+            <span class="text-xs text-stone-400">{{ post.created_at|date }}</span>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-stone-500 text-center py-12">Статьи не найдены.</p>
+    {% endif %}
+
+    <p class="mt-8 text-center text-stone-500 text-sm">
+        <a href="/" class="text-[var(--accent-dark)] hover:underline">Вернуться на главную</a>
+    </p>
+</section>
+{% endblock %}

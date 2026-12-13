@@ -1,0 +1,46 @@
+<!-- Технологии -->
+<section id="technologies" class="relative overflow-hidden py-24">
+    <!-- Цветные пятна фона -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+        <div class="absolute -left-24 top-8 h-72 w-72 rounded-full bg-[#E34F26]/10 blur-3xl"></div>
+        <div class="absolute left-1/3 -top-10 h-64 w-64 rounded-full bg-[#00A86B]/10 blur-3xl"></div>
+        <div class="absolute -right-20 top-24 h-80 w-80 rounded-full bg-[#3178C6]/10 blur-3xl"></div>
+        <div class="absolute bottom-0 left-1/4 h-64 w-64 rounded-full bg-[#D9B800]/10 blur-3xl"></div>
+        <div class="absolute -bottom-16 right-1/4 h-64 w-64 rounded-full bg-[#009688]/10 blur-3xl"></div>
+    </div>
+
+    <div class="relative max-w-6xl mx-auto px-6">
+        <div class="text-center mb-14">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 mb-5 rounded-full bg-white/80 border border-[var(--line)] shadow-sm text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500">
+                <span class="h-2 w-2 rounded-full bg-gradient-to-r from-orange-400 via-emerald-400 to-sky-500"></span>
+                Мой стек
+            </span>
+            <h2 class="text-4xl md:text-5xl font-serif text-stone-900 mb-4">
+                Технологии <span class="bg-gradient-to-r from-[#E34F26] via-[#00A86B] to-[#3178C6] bg-clip-text text-transparent">и языки</span>
+            </h2>
+            <p class="text-lg text-stone-500 font-light">Инструменты, с которыми я работаю каждый день.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {% for tech in technologies %}
+            <article class="tech-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-white/90 p-5 backdrop-blur transition-all duration-500 hover:-translate-y-1.5"
+                     style="--tech: {{ tech.color }}; --tech-soft: {{ tech.color }}1f; --tech-glow: {{ tech.color }}59;">
+                <span class="absolute inset-x-0 top-0 h-1" style="background: linear-gradient(90deg, transparent, var(--tech), transparent);"></span>
+                <div class="flex items-start gap-4">
+                    <div class="tech-card__icon shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center border"
+                         style="background: var(--tech-soft); border-color: var(--tech-soft);">
+                        <img src="{{ url_for('static', path='img/tech/' ~ tech.icon) }}"
+                             alt="Логотип {{ tech.name }}" width="32" height="32" loading="lazy"
+                             class="w-8 h-8 object-contain">
+                    </div>
+                    <div class="min-w-0 pt-0.5">
+                        <h3 class="text-base font-semibold text-stone-900 leading-tight mb-1">{{ tech.name }}</h3>
+                        <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-400">{{ tech.kind }}</span>
+                    </div>
+                </div>
+                <p class="mt-4 text-sm leading-relaxed text-stone-500">{{ tech.desc }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>

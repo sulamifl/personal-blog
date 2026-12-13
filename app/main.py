@@ -1,32 +1,29 @@
-from fastapi import FastAPI, Request
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
-from .database import engine
-from . import models
-from .routers import auth, posts
+from starlette.middleware.sessions import SessionMiddleware
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env")
+
+from .database import engine  # noqa: E402
+from . import models  # noqa: E402
+from .routers import auth, pages  # noqa: E402
 
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Sulamith's Portfolio & Blog")
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
-templates = Jinja2Templates(directory="templates")
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SECRET_KEY", "change-this-secret-in-production"),
+)
 
-# --- Временные тестовые данные для страницы портфолио ---
-TEST_PROJECTS = [
-    {"title": "Анализ данных о продажах", "description": "Исследовательский проект с использованием Pandas и NumPy для выявления скрытых закономерностей.", "image": "project1.jpg", "link": "#"},
-    {"title": "Интернет-магазин на Nuxt.js", "description": "Фронтенд для e-commerce платформы с акцентом на производительность и SEO.", "image": "project2.jpg", "link": "#"},
-    {"title": "Блог на FastAPI", "description": "Этот сайт. Полноценный блог с аутентификацией, комментариями и лайками.", "image": "project3.jpg", "link": "#"},
-]
-TECHNOLOGIES = ["HTML", "CSS", "JavaScript", "Java", "TypeScript", "Python", "NumPy", "Pandas", "Tailwind CSS", "Nuxt.js"]
-
-@app.get("/")
-def read_root(request: Request):
-    return templates.TemplateResponse("index.html", {
-        "request": request,
-        "projects": TEST_PROJECTS,
-        "technologies": TECHNOLOGIES
-    })
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 app.include_router(auth.router)
-app.include_router(posts.router)
+app.include_router(pages.router)

@@ -1,6 +1,5 @@
 from typing import Optional
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
 from . import models
 from .schemas import UserCreate, PostCreate, PostUpdate, CommentCreate
 from .auth import get_password_hash
@@ -32,11 +31,17 @@ def get_post(db: Session, post_id: int):
 
 
 def get_posts(db: Session, skip: int = 0, limit: int = 20, search: Optional[str] = None):
-    q = db.query(models.Post)
+    posts = db.query(models.Post).order_by(models.Post.created_at.desc()).all()
     if search:
-        like = f"%{search}%"
-        q = q.filter(or_(models.Post.title.ilike(like), models.Post.content.ilike(like)))
-    return q.order_by(models.Post.created_at.desc()).offset(skip).limit(limit).all()
+        # Python-side filtering makes search case-insensitive for Cyrillic too
+        # (SQLite's lower()/LIKE only handle ASCII case-insensitivity).
+        needle = search.casefold()
+        posts = [
+            post for post in posts
+            if needle in (post.title or "").casefold()
+            or needle in (post.content or "").casefold()
+        ]
+    return posts[skip:skip + limit]
 
 
 def create_post(db: Session, post_in: PostCreate, author_id: int) -> models.Post:
@@ -147,13 +152,11 @@ def user_has_liked(
             db.query(models.Like)
             .filter(models.Like.post_id == post_id, models.Like.user_id == user_id)
             .first()
-        )
-        is not None
+        ) is not None
     if visitor_id:
         return (
             db.query(models.Like)
             .filter(models.Like.post_id == post_id, models.Like.visitor_id == visitor_id)
             .first()
-        )
-        is not None
+        ) is not None
     return False

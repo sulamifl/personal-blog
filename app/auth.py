@@ -1,14 +1,16 @@
+import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
+
+from dotenv import load_dotenv
+from fastapi import Depends, HTTPException, Request
+from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi import Depends, HTTPException, status, Request
-from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from .database import SessionLocal, get_db
+
 from . import models
-import os
-from dotenv import load_dotenv
+from .database import get_db
 
 load_dotenv()
 
@@ -50,9 +52,10 @@ def authenticate_user(db: Session, username: str, password: str) -> Optional[mod
 
 def get_current_user(
     request: Request,
-    db: Session = Depends(get_db),
-    token: Optional[str] = Depends(oauth2_scheme),
+    db: Session,
+    token: Optional[str] = None,
 ) -> Optional[models.User]:
+    """Plain helper usable both directly and from a dependency wrapper."""
     user = None
     if token:
         try:
@@ -67,7 +70,17 @@ def get_current_user(
     return user
 
 
-def require_user(current_user: Optional[models.User] = Depends(get_current_user)) -> models.User:
+def get_current_user_dep(
+    request: Request,
+    db: Session = Depends(get_db),
+    token: Optional[str] = Depends(oauth2_scheme),
+) -> Optional[models.User]:
+    return get_current_user(request, db, token)
+
+
+def require_user(
+    current_user: Optional[models.User] = Depends(get_current_user_dep),
+) -> models.User:
     if not current_user:
         raise HTTPException(status_code=401, detail="Требуется вход")
     return current_user
