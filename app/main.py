@@ -10,11 +10,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
-from .database import engine  # noqa: E402
+from .database import SessionLocal, engine  # noqa: E402
 from . import models  # noqa: E402
+from .seed import seed_demo_data  # noqa: E402
 from .routers import auth, pages  # noqa: E402
 
 models.Base.metadata.create_all(bind=engine)
+
+with SessionLocal() as db:
+    seed_demo_data(db)
 
 app = FastAPI(title="Sulamith's Portfolio & Blog")
 
